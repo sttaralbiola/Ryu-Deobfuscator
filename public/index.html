@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sttar Deobfuscator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap');
+:root{--bg:#000;--panel:#0e0e10;--line:#27272b;--mute:#8b8b93;--fg:#ededf0}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(90% 50% at 50% 0,#1c1c20,var(--bg) 70%) fixed var(--bg);color:var(--fg);font:15px/1.5 Sora,system-ui,sans-serif;padding:28px 16px 48px}
+main{max-width:520px;margin:auto;display:grid;gap:16px}
+header{display:flex;gap:12px;align-items:center}h1{font-size:22px;letter-spacing:-.02em}p{color:var(--mute);font-size:13px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.logo{width:44px;height:44px;padding:10px;border-radius:12px;background:linear-gradient(145deg,#3a3a40,#111);border:1px solid #46464d}
+.panel{background:linear-gradient(180deg,#141416,var(--panel));border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:14px;box-shadow:inset 0 1px #ffffff10,0 20px 40px #000}
+.drop{position:relative;overflow:hidden;display:grid;justify-items:center;gap:6px;padding:28px 12px;border:1px dashed #44444b;border-radius:14px;cursor:pointer;text-align:center;word-break:break-all}
+.drop:hover,.drop.over,.drop:focus-within{border-color:#bbb}.drop svg{width:34px;height:34px}
+.drop input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.busy .drop::after{content:"";position:absolute;left:0;right:0;height:60px;background:linear-gradient(transparent,#ffffff22,transparent);animation:scan 1.6s ease-in-out infinite}
+@keyframes scan{from{top:-60px}to{top:100%}}
+.vers{display:flex;flex-wrap:wrap;gap:6px}
+button,a.btn{font:600 14px Sora,system-ui,sans-serif;display:flex;gap:8px;align-items:center;justify-content:center;border-radius:12px;cursor:pointer;text-decoration:none;transition:transform .15s,filter .2s}
+button:active,a.btn:active{transform:scale(.97)}
+.vers button{background:#17171a;color:var(--mute);border:1px solid var(--line);padding:7px 11px;font-size:12px}
+.vers button[aria-pressed=true]{background:#d9d9de;color:#000}
+#go,a.btn{padding:14px;border:0;background:linear-gradient(180deg,#f4f4f6,#a9a9b1);color:#000}
+#go:disabled{filter:brightness(.45);cursor:default}
+.bar{height:5px;background:#202024;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#666,#fff);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.steps{display:flex;justify-content:space-between;color:#55555c;font-size:12px}.steps span{display:grid;justify-items:center;gap:4px;transition:color .4s}.steps .on{color:var(--fg)}
+.busy .steps .now svg{animation:pulse 1s ease-in-out infinite alternate}@keyframes pulse{to{transform:scale(1.25);opacity:.5}}
+pre{background:#050506;border:1px solid var(--line);border-radius:12px;padding:12px;font:11px/1.7 ui-monospace,monospace;color:#b9b9c0;height:220px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+#msg{white-space:pre-wrap;word-break:break-word;color:var(--fg)}
+[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<header><svg class="logo"><use href="#shield"/></svg><div><h1>Sttar Deobfuscator</h1><p>Luraph v14.7 to v15.2</p></div></header>
+<section class="panel">
+<label class="drop"><svg><use href="#up"/></svg><b id="fname">Upload a Lua or TXT file</b><p id="fsize">Tap or drop a file, up to 5 MB</p><input id="file" type="file"></label>
+<div class="vers" id="vers"></div>
+<button id="go" disabled><svg><use href="#unlock"/></svg>Deobfuscate</button>
+</section>
+<section class="panel" id="run" hidden>
+<div class="steps" id="steps"></div><div class="bar"><i id="fill"></i></div>
+<p id="status" aria-live="polite"></p><pre id="log"></pre>
+<p id="msg" hidden></p><a class="btn" id="dl" hidden><svg><use href="#down"/></svg>Download file</a>
+</section>
+</main>
+<svg style="display:none">
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></symbol>
+<symbol id="unlock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8-1"/></symbol>
+<symbol id="find" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></symbol>
+<symbol id="pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+<symbol id="cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></symbol>
+</svg>
+<script>
+const $=id=>document.getElementById(id);let file,ver='auto',stage=0,t0,tick,url;
+['auto','14.7','14.8','14.9','15.0','15.1','15.2'].forEach(v=>{const b=document.createElement('button');b.textContent=v==='auto'?'Auto':'V'+v;b.setAttribute('aria-pressed',v===ver);b.onclick=()=>{ver=v;[...$('vers').children].forEach(x=>x.setAttribute('aria-pressed',x===b))};$('vers').append(b)});
+const S=[['find','Detect'],['pulse','Trace'],['cpu','Rebuild'],['check','Done']];
+$('steps').innerHTML=S.map(s=>`<span><svg><use href="#${s[0]}"/></svg>${s[1]}</span>`).join('');
+function step(n){stage=n;[...$('steps').children].forEach((e,i)=>{e.classList.toggle('on',i<=n);e.classList.toggle('now',i===n)});$('fill').style.width=[15,45,75,100][n]+'%'}
+function pick(f){if(!f||document.body.classList.contains('busy'))return;file=f;$('fname').textContent=f.name;$('fsize').textContent=(f.size/1024).toFixed(1)+' KB';$('go').disabled=false}
+$('file').onchange=e=>pick(e.target.files[0]);
+const d=document.querySelector('.drop');d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');d.ondrop=e=>{e.preventDefault();d.classList.remove('over');pick(e.dataTransfer.files[0])};
+function add(t){const l=$('log');l.textContent+=t+'\n';l.scrollTop=l.scrollHeight}
+function end(text){clearInterval(tick);document.body.classList.remove('busy');$('go').disabled=false;$('msg').textContent=text;$('msg').hidden=false}
+$('go').onclick=async()=>{
+ document.body.classList.add('busy');$('go').disabled=true;$('run').hidden=false;$('msg').hidden=$('dl').hidden=true;$('log').textContent='';step(0);t0=Date.now();
+ tick=setInterval(()=>$('status').textContent='Working, '+Math.round((Date.now()-t0)/1000)+'s',500);
+ let finished=false;
+ function handle(m){
+  if(m.type==='log'){add(m.text);if(/tracing/.test(m.text)&&stage<1)step(1);if(/devirt/.test(m.text))step(2)}
+  else if(m.type==='error'){finished=true;$('status').textContent='Failed';end(m.message)}
+  else if(m.type==='result'){finished=true;step(3);URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([m.code],{type:'text/plain'}));$('dl').href=url;$('dl').download=file.name.replace(/\.\w+$/,'')+'.deobf.lua';$('dl').hidden=false;$('status').textContent=m.partial?'Partial result':'Deobfuscated';end(m.partial?'Full rebuild did not work. The file only contains the behaviour the script showed while running.':'Your file is ready.')}
+ }
+ try{
+  const r=await fetch(`/deobfuscate?version=${ver}&name=${encodeURIComponent(file.name)}`,{method:'POST',body:file});
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+  for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();lines.filter(Boolean).forEach(l=>handle(JSON.parse(l)))}
+  if(!finished)throw Error('The server closed the connection, it may have run out of memory.');
+ }catch(e){$('status').textContent='Failed';end(e.message)}
+};
+</script></body></html>
